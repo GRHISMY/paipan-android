@@ -31,6 +31,9 @@ details{border-top:1px solid var(--stroke);padding:16px 0}summary{cursor:pointer
 #direct{display:block;margin-top:8px;width:100%;border-radius:8px;border:1px solid var(--stroke);color:var(--ink);background:var(--page);padding:10px;font-size:14px}
 #direct[hidden]{display:none}
 @media(max-width:660px){.options{justify-content:center}#hint{margin-inline:auto}}
+[hidden],.options [hidden]{display:none}#meter{width:min(100%,320px);height:10px;accent-color:var(--accent)}#transfer:not(:empty){margin:5px 0 10px;color:var(--ink)}
+.options #save{font-weight:650;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:380px){.options{gap:14px}}
 </style>
 </head>
 <body><main>
@@ -40,8 +43,10 @@ details{border-top:1px solid var(--stroke);padding:16px 0}summary{cursor:pointer
 <h1>五行排盘</h1><p>直板屏与折叠屏，共用一个安装包。</p>
 <a class="primary" href="./paipan-preview.apk" download="paipan-preview.apk"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>下载最新版 APK</a>
 <small>Android 10 及以上<span id="size"></span></small>
-<div class="options"><button type="button" id="copy">复制下载链接</button>
+<div class="options"><button type="button" id="split" hidden>分段下载</button><a id="save" download="paipan-preview.apk" hidden>保存 APK ↓</a><button type="button" id="copy">复制下载链接</button>
 <a href="https://github.com/GRHISMY/paipan-android/releases/latest/download/paipan-preview.apk">备用下载 ↗</a></div>
+<progress id="meter" aria-label="分段下载进度" max="1" value="0" hidden></progress>
+<small id="transfer" role="status"></small>
 <small id="hint" role="status">如果点击后没有反应，请复制链接到手机浏览器打开。</small>
 <input id="direct" aria-label="APK 下载地址" readonly hidden></div>
 <aside><img src="scan.png" width="144" height="144" alt="用手机扫码打开当前下载页"><small>用安卓手机扫码下载</small></aside>
@@ -56,6 +61,7 @@ details{border-top:1px solid var(--stroke);padding:16px 0}summary{cursor:pointer
 <details><summary>安装包信息与校验</summary><p>包名 <code>com.paipan.app.preview</code></p><p>此包是独立的安卓预览版，与正式版分开安装。</p><p id="checksum"></p><p><a href="https://github.com/GRHISMY/paipan-android/releases/latest">查看版本说明和 SHA-256 校验文件 ↗</a></p></details>
 <footer><span>五行排盘 · Android</span><a href="./paipan-preview.apk" download="paipan-preview.apk">下载 APK ↓</a></footer>
 </main>
+<script src="split.js" defer></script>
 <script>
 const copy=document.getElementById('copy'), link=document.querySelector('.primary');
 copy.addEventListener('click',async()=>{

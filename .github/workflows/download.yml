@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir public
-          cp index.html icon.png scan.png version.json public/
+          cp index.html split.js icon.png scan.png version.json public/
           code=$(jq -er '.code | numbers | tostring | select(test("^[0-9]+$"))' version.json)
           size=$(jq -er '.bytes | numbers' version.json)
           sha=$(jq -er '.sha256 | strings | select(test("^[0-9a-f]{64}$"))' version.json)
