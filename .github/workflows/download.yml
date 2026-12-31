@@ -1,0 +1,55 @@
+name: Android download page
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-download-page
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the published preview before copying it to the website
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir public
+          cp index.html icon.png scan.png version.json public/
+          code=$(jq -er '.code | numbers | tostring | select(test("^[0-9]+$"))' version.json)
+          size=$(jq -er '.bytes | numbers' version.json)
+          sha=$(jq -er '.sha256 | strings | select(test("^[0-9a-f]{64}$"))' version.json)
+          cd public
+          curl --proto '=https' --proto-redir '=https' --retry 3 --max-time 180 -fsSL \
+            "https://github.com/GRHISMY/paipan-android/releases/download/preview-$code/paipan-preview.apk" \
+            -o paipan-preview.apk
+          test "$(stat -c %s paipan-preview.apk)" = "$size"
+          printf '%s  paipan-preview.apk\n' "$sha" > paipan-preview.apk.sha256
+          sha256sum -c paipan-preview.apk.sha256
+          unzip -tq paipan-preview.apk
+          sed -i "s|./paipan-preview.apk\" download=|./paipan-preview.apk?v=$code\" download=|g" index.html
+          test "$(grep -cF "./paipan-preview.apk?v=$code" index.html)" -eq 2
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: public
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

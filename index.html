@@ -24,6 +24,13 @@ section{padding:28px 0;border-top:1px solid var(--stroke)}h2{margin:0 0 18px;fon
 details{border-top:1px solid var(--stroke);padding:16px 0}summary{cursor:pointer;color:var(--ink);font-size:16px;font-weight:550}details p{margin-top:10px;font-size:15px}code{font:13px/1.6 ui-monospace,monospace;word-break:break-all}footer{padding-top:26px;font-size:13px}
 @media(max-width:660px){header{height:70px}.hero{display:block;text-align:center;padding:42px 0 35px}aside{display:none}.primary{width:100%;max-width:340px}.eyebrow{font-size:13px}h1{font-size:44px}section{padding:24px 0}body{font-size:15px}footer{flex-wrap:wrap}header img{width:32px;height:32px}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#f0f1e9;--muted:#bfc9c4;--stroke:#bad4c12b;--accent:#97d4bc;--page:#101b1a}.primary{background:#a6dfca;color:#132e29}.primary:hover{background:#bcead8}li:before{background:#253c35}}
+.options{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:6px;font-size:14px}
+.options a,.options button{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;background:none;color:var(--accent);padding:0;border:0;font:inherit}
+.options button:hover{text-decoration:underline}.options button:focus-visible{outline:3px solid #ae7c21;outline-offset:3px}
+#hint{max-width:30em;overflow-wrap:anywhere;line-height:1.6}
+#direct{display:block;margin-top:8px;width:100%;border-radius:8px;border:1px solid var(--stroke);color:var(--ink);background:var(--page);padding:10px;font-size:14px}
+#direct[hidden]{display:none}
+@media(max-width:660px){.options{justify-content:center}#hint{margin-inline:auto}}
 </style>
 </head>
 <body><main>
@@ -31,8 +38,12 @@ details{border-top:1px solid var(--stroke);padding:16px 0}summary{cursor:pointer
 <a href="https://github.com/GRHISMY/paipan-android/releases">版本记录 <span aria-hidden="true">↗</span></a></header>
 <div class="hero"><div><div class="eyebrow">Android 预览版<span id="version"></span></div>
 <h1>五行排盘</h1><p>直板屏与折叠屏，共用一个安装包。</p>
-<a class="primary" href="https://github.com/GRHISMY/paipan-android/releases/latest/download/paipan-preview.apk"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>下载最新版 APK</a>
-<small>Android 10 及以上<span id="size"></span></small></div>
+<a class="primary" href="./paipan-preview.apk" download="paipan-preview.apk"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>下载最新版 APK</a>
+<small>Android 10 及以上<span id="size"></span></small>
+<div class="options"><button type="button" id="copy">复制下载链接</button>
+<a href="https://github.com/GRHISMY/paipan-android/releases/latest/download/paipan-preview.apk">备用下载 ↗</a></div>
+<small id="hint" role="status">如果点击后没有反应，请复制链接到手机浏览器打开。</small>
+<input id="direct" aria-label="APK 下载地址" readonly hidden></div>
 <aside><img src="scan.png" width="144" height="144" alt="用手机扫码打开当前下载页"><small>用安卓手机扫码下载</small></aside>
 </div>
 <section><h2>在细盘里看十神与六亲</h2>
@@ -43,9 +54,22 @@ details{border-top:1px solid var(--stroke);padding:16px 0}summary{cursor:pointer
 <p>请先在设置里导出命盘备份。下载最新版后，直接打开 APK，选择「更新」。请保留旧版，避免卸载时丢失本机数据。若提示签名冲突，请先核对原安装来源。</p></details>
 <details><summary>手机上怎么安装？</summary><p>在系统浏览器打开本页，下载后从「下载」目录打开 APK，按手机提示确认安装。若在微信内无法开始下载，请从右上角菜单选择「在浏览器打开」。</p></details>
 <details><summary>安装包信息与校验</summary><p>包名 <code>com.paipan.app.preview</code></p><p>此包是独立的安卓预览版，与正式版分开安装。</p><p id="checksum"></p><p><a href="https://github.com/GRHISMY/paipan-android/releases/latest">查看版本说明和 SHA-256 校验文件 ↗</a></p></details>
-<footer><span>五行排盘 · Android</span><a href="https://github.com/GRHISMY/paipan-android/releases/latest/download/paipan-preview.apk">下载 APK ↓</a></footer>
+<footer><span>五行排盘 · Android</span><a href="./paipan-preview.apk" download="paipan-preview.apk">下载 APK ↓</a></footer>
 </main>
 <script>
+const copy=document.getElementById('copy'), link=document.querySelector('.primary');
+copy.addEventListener('click',async()=>{
+ const field=document.getElementById('direct'),hint=document.getElementById('hint');
+ field.value=link.href;
+ try{
+  await navigator.clipboard.writeText(field.value);
+  field.hidden=true;
+  hint.textContent='链接已复制，请粘贴到安卓手机的浏览器下载。';
+ }catch{
+  field.hidden=false;field.focus();field.select();
+  hint.textContent='请长按下方地址复制，再到手机浏览器打开。';
+ }
+});
 fetch('./version.json',{cache:'no-cache'}).then(r=>r.json()).then(v=>{
  document.getElementById('version').textContent='  ·  '+v.name;
  document.getElementById('size').textContent='  ·  '+(v.bytes/1048576).toFixed(1)+' MB';
