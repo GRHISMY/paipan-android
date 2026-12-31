@@ -31,11 +31,25 @@ details{border-top:1px solid var(--stroke);padding:16px 0}summary{cursor:pointer
 <a href="https://github.com/GRHISMY/paipan-android/releases">版本记录 <span aria-hidden="true">↗</span></a></header>
 <div class="hero"><div><div class="eyebrow">Android 预览版<span id="version"></span></div>
 <h1>五行排盘</h1><p>直板屏与折叠屏，共用一个安装包。</p>
-<p style="margin-top:24px">新版正在验证，完成后可在本页下载。</p></div>
+<a class="primary" href="https://github.com/GRHISMY/paipan-android/releases/latest/download/paipan-preview.apk"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>下载最新版 APK</a>
+<small>Android 10 及以上<span id="size"></span></small></div>
 <aside><img src="scan.png" width="144" height="144" alt="用手机扫码打开当前下载页"><small>用安卓手机扫码下载</small></aside>
 </div>
 <section><h2>在细盘里看十神与六亲</h2>
 <ol><li><span>进入<b>排盘 → 设置 → 命盘 → 显示更多</b>，打开「细盘分析」。</span></li>
 <li><span>打开有日期的命盘，切到<b>细盘</b>。已开启的流月、流日和流时会自动选中，轻点可单独取消。</span></li>
 <li><span>点<b>十神与六亲</b>，从左上角切换运时，对照明干、藏干和原盘位置。</span></li></ol></section>
-</main></body></html>
+<details open><summary>已经安装过，怎么更新？</summary>
+<p>请先在设置里导出命盘备份。下载最新版后，直接打开 APK，选择「更新」。请保留旧版，避免卸载时丢失本机数据。若提示签名冲突，请先核对原安装来源。</p></details>
+<details><summary>手机上怎么安装？</summary><p>在系统浏览器打开本页，下载后从「下载」目录打开 APK，按手机提示确认安装。若在微信内无法开始下载，请从右上角菜单选择「在浏览器打开」。</p></details>
+<details><summary>安装包信息与校验</summary><p>包名 <code>com.paipan.app.preview</code></p><p>此包是独立的安卓预览版，与正式版分开安装。</p><p id="checksum"></p><p><a href="https://github.com/GRHISMY/paipan-android/releases/latest">查看版本说明和 SHA-256 校验文件 ↗</a></p></details>
+<footer><span>五行排盘 · Android</span><a href="https://github.com/GRHISMY/paipan-android/releases/latest/download/paipan-preview.apk">下载 APK ↓</a></footer>
+</main>
+<script>
+fetch('./version.json',{cache:'no-cache'}).then(r=>r.json()).then(v=>{
+ document.getElementById('version').textContent='  ·  '+v.name;
+ document.getElementById('size').textContent='  ·  '+(v.bytes/1048576).toFixed(1)+' MB';
+ const code=document.createElement('code');code.textContent=v.sha256;
+ document.getElementById('checksum').append('v'+v.name+' ('+v.code+')  SHA-256 ',code);
+}).catch(()=>{});
+</script></body></html>
